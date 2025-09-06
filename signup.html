@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Secure Signup Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #e2c7b3, #fff);
+      color: #5C4033;
+      font-family: Arial, sans-serif;
+    }
+    .error-msg { color: red; font-size: 0.875rem; margin-top: 0.25rem; }
+    .success-msg { color: green; font-size: 1rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body class="flex items-center justify-center min-h-screen">
+
+  <div class="bg-white shadow-lg rounded-xl p-8 w-full max-w-md">
+    <h2 class="text-2xl font-bold mb-6 text-center">🔒 Secure Sign Up</h2>
+
+    <form id="signupForm" novalidate class="space-y-4">
+      <!-- Display Name -->
+      <div>
+        <label for="displayName" class="block mb-1 font-medium">Display Name</label>
+        <input type="text" id="displayName" name="displayName" autocomplete="name" required aria-required="true" aria-describedby="displayNameError" 
+          class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-brown-400 focus:outline-none" />
+        <div id="displayNameError" class="error-msg" aria-live="polite"></div>
+      </div>
+
+      <!-- Email -->
+      <div>
+        <label for="email" class="block mb-1 font-medium">Email</label>
+        <input type="email" id="email" name="email" autocomplete="email" required aria-required="true" aria-describedby="emailError" 
+          class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-brown-400 focus:outline-none" />
+        <div id="emailError" class="error-msg" aria-live="polite"></div>
+      </div>
+
+      <!-- Password -->
+      <div>
+        <label for="password" class="block mb-1 font-medium">Password</label>
+        <input type="password" id="password" name="password" autocomplete="new-password" required aria-required="true" aria-describedby="passwordError" 
+          class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-brown-400 focus:outline-none" />
+        <div id="passwordError" class="error-msg" aria-live="polite"></div>
+      </div>
+
+      <!-- Confirm Password -->
+      <div>
+        <label for="confirmPassword" class="block mb-1 font-medium">Confirm Password</label>
+        <input type="password" id="confirmPassword" name="confirmPassword" autocomplete="new-password" required aria-required="true" aria-describedby="confirmPasswordError" 
+          class="w-full border rounded-lg px-3 py-2 focus:ring-2 focus:ring-brown-400 focus:outline-none" />
+        <div id="confirmPasswordError" class="error-msg" aria-live="polite"></div>
+      </div>
+
+      <!-- Sign Up Button -->
+      <button type="submit" class="w-full bg-brown-600 text-white py-2 px-4 rounded-lg hover:bg-brown-700 transition">
+        Sign Up
+      </button>
+
+      <div id="formSuccess" class="success-msg text-center" role="alert" aria-live="polite" style="display:none;"></div>
+    </form>
+
+    <!-- Links -->
+    <p class="text-center mt-6">
+      Already have an account? 
+      <a href="login.html" class="text-blue-600 hover:underline">Login here</a>
+    </p>
+    <p class="text-center mt-2">
+      <a href="index.html" class="text-gray-600 hover:underline">⬅ Back to Home</a>
+    </p>
+  </div>
+
+  <script>
+    const signupForm = document.getElementById("signupForm");
+    const displayNameInput = document.getElementById("displayName");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const confirmPasswordInput = document.getElementById("confirmPassword");
+
+    const displayNameError = document.getElementById("displayNameError");
+    const emailError = document.getElementById("emailError");
+    const passwordError = document.getElementById("passwordError");
+    const confirmPasswordError = document.getElementById("confirmPasswordError");
+    const formSuccess = document.getElementById("formSuccess");
+
+    const USERS_KEY = "registeredUsers";
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+    }
+
+    function saveUser(user) {
+      const users = getUsers();
+      users.push(user);
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function validateEmail(email) {
+      return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email);
+    }
+
+    function validatePassword(password) {
+      return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[\\W_]).{8,}$/.test(password);
+    }
+
+    function clearErrors() {
+      [displayNameError, emailError, passwordError, confirmPasswordError].forEach(e => e.textContent = "");
+      formSuccess.style.display = "none";
+      formSuccess.textContent = "";
+    }
+
+    function showError(element, message) {
+      element.textContent = message;
+    }
+
+    async function hashPassword(password) {
+      try {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(password);
+        const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch (err) {
+        console.error("Password hashing failed:", err);
+        throw new Error("Internal error while securing password.");
+      }
+    }
+
+    signupForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      clearErrors();
+
+      let valid = true;
+      const users = getUsers();
+
+      // Display name validation
+      if (!displayNameInput.value.trim()) {
+        showError(displayNameError, "Display Name is required.");
+        valid = false;
+      } else if (displayNameInput.value.trim().length < 3) {
+        showError(displayNameError, "Display Name must be at least 3 characters.");
+        valid = false;
+      }
+
+      // Email validation
+      if (!emailInput.value.trim()) {
+        showError(emailError, "Email is required.");
+        valid = false;
+      } else if (!validateEmail(emailInput.value.trim())) {
+        showError(emailError, "Please enter a valid email.");
+        valid = false;
+      } else if (users.some(user => user.email === emailInput.value.trim())) {
+        showError(emailError, "This email is already registered.");
+        valid = false;
+      }
+
+      // Password validation
+      if (!passwordInput.value) {
+        showError(passwordError, "Password is required.");
+        valid = false;
+      } else if (!validatePassword(passwordInput.value)) {
+        showError(passwordError, "Password must be 8+ chars with uppercase, lowercase, number, and special char.");
+        valid = false;
+      }
+
+      // Confirm password
+      if (!confirmPasswordInput.value) {
+        showError(confirmPasswordError, "Confirm Password is required.");
+        valid = false;
+      } else if (confirmPasswordInput.value !== passwordInput.value) {
+        showError(confirmPasswordError, "Passwords do not match.");
+        valid = false;
+      }
+
+      if (valid) {
+        try {
+          const hashedPassword = await hashPassword(passwordInput.value);
+
+          // Unique password check
+          if (users.some(user => user.password === hashedPassword)) {
+            showError(passwordError, "This password is already taken. Please choose another.");
+            return;
+          }
+
+          const newUser = {
+            displayName: displayNameInput.value.trim(),
+            email: emailInput.value.trim(),
+            password: hashedPassword
+          };
+
+          saveUser(newUser);
+
+          formSuccess.textContent = `✅ Welcome, ${displayNameInput.value.trim()}! You have signed up securely.`;
+          formSuccess.style.display = "block";
+          signupForm.reset();
+
+        } catch (err) {
+          alert("Something went wrong during signup. Please try again.");
+          console.error(err);
+        }
+      }
+    });
+  </script>
+</body>
+</html>

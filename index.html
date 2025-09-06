@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuvia_loop_mart</title>
+<style>
+  body {
+    margin: 0;
+    height: 100vh;
+    background: linear-gradient(135deg, #e2c7b3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    color:#5C4033;
+  }
+
+  h1 {
+    position: absolute;
+    top: 20px;
+    text-align: center;
+    width: 100%;
+    font-size: 5rem;
+    
+    z-index: 10;
+  }
+
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    overflow: hidden;
+    animation: floatPop linear forwards;
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+    opacity: 0;
+    transform: scale(0.3);
+    z-index: 1;
+  }
+
+  .bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @keyframes floatPop {
+    0% {
+      transform: translateY(100vh) scale(0.5) rotate(0deg);
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.6;
+    }
+    25% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-25vh) scale(1) rotate(360deg);
+      opacity: 0;
+    }
+  }
+</style>
+</head>
+<body>
+<h1>Welcome to New life from old things (Nuvia_loop_mart)   🐾</h1>
+<script>
+const pets = [
+  "https://images.unsplash.com/photo-1561948955-5702b61f9f9a?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://images.unsplash.com/photo-1558788353-f76d92427f16?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://images.unsplash.com/photo-1583337130417-2b5d9e238a68?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://images.unsplash.com/photo-1601758003122-1aa0e3d37857?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://images.unsplash.com/photo-1592194996308-7b43878e84a6?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://images.unsplash.com/photo-1501706362039-c6e809bed1a0?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200",
+  "https://www.google.com/imgres?q=give%20me%20cute%20dogs%20urls&imgurl=https%3A%2F%2Fwww.shutterstock.com%2Fimage-photo%2Fgolden-retriever-puppy-running-on-260nw-2467958289.jpg&imgrefurl=https%3A%2F%2Fwww.shutterstock.com%2Fsearch%2Fcute-dog&docid=u0ILQzDoQ57CdM&tbnid=hUc1jqC_wJjR7M&vet=12ahUKEwjO9N7B0MOPAxXHTmwGHY7hPLYQM3oECGgQAA..i&w=325&h=280&hcb=2&ved=2ahUKEwjO9N7B0MOPAxXHTmwGHY7hPLYQM3oECGgQAA",
+  "https://images.unsplash.com/photo-1530789253384-28777a9f8c59?crop=entropy&cs=tinysrgb&fit=crop&h=200&w=200"
+];
+
+function createBubble() {
+  const bubble = document.createElement("div");
+  bubble.classList.add("bubble");
+
+  const img = document.createElement("img");
+  img.src = pets[Math.floor(Math.random() * pets.length)];
+  bubble.appendChild(img);
+
+  // Bigger bubbles: 100–200px
+  const size = Math.random() * 100 + 100;
+  bubble.style.width = size + "px";
+  bubble.style.height = size + "px";
+
+  // Random horizontal position
+  bubble.style.left = Math.random() * (window.innerWidth - size) + "px";
+
+  // Faster animation: 3–6 seconds
+  const duration = Math.random() * 3 + 3;
+  bubble.style.animationDuration = duration + "s";
+
+  document.body.appendChild(bubble);
+
+  // Remove bubble after animation ends
+  setTimeout(() => bubble.remove(), duration * 1000);
+}
+
+// Spawn multiple bubbles faster
+setInterval(() => {
+  for (let i = 0; i < 4; i++) {
+    createBubble();
+  }
+}, 400); // More bubbles, faster (every 400ms)
+</script>
+
+  <a href="signup.html">Let's Sign up !</a><br>
+  
+    <a href="cl.html">Let's begin shopping !!!!</a><br>
+</body>
+</html>

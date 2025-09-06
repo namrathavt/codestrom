@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sustainable Pet Supplies 🐾</title>
+  <style>
+  body {
+   
+    background: linear-gradient(135deg, #e2c7b3);
+    
+    color:#5C4033;
+  }
+
+</style>
+</head>
+<body>
+
+  <h2>🐾 Sustainable Pet Supplies Shopping</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Price (₹)</th>
+        <th>Quantity</th>
+        <th>Total (₹)</th>
+      </tr>
+    </thead>
+    <tbody id="itemList"></tbody>
+    <tfoot>
+      <tr>
+        <td class="total">Total</td>
+        <td class="total" id="totalPrice">₹0</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="payment">
+    <h3>💳 Select Payment Method</h3>
+    <label><input type="radio" name="payment" value="Cash on Delivery" checked> Cash on Delivery</label><br>
+    <label><input type="radio" name="payment" value="UPI"> UPI</label><br>
+
+    <div id="upiSection" style="display: none; margin-top: 10px;">
+      <label>Enter UPI ID: <input type="text" id="upiId"></label>
+    </div>
+
+    <button onclick="submitOrder()">Submit Order</button>
+  </div>
+
+  <p id="confirmation" style="margin-top: 20px; font-weight: bold;"></p>
+
+  <script>
+    const groceryItems = {
+      // 🛋 Beds & Furniture
+      "Organic Cotton Mattress": 1300,
+      "Organic Cotton Bed Cover": 1199,
+      "Bamboo / Cane Pet Bed": 2750,
+      "Bamboo / Cane Bed with Foam": 3500,
+      "Handwoven Bamboo / Rattan Bed": 3081,
+      "Budget Washable Pet Bed": 890,
+
+      // 🧸 Toys
+      "Wooden Chew Toy": 450,
+      "Organic Cotton Rope Toy": 299,
+      "Bamboo Stick Toy": 350,
+      "Handmade Wool Ball Toy": 199,
+      "Recycled Rubber Fetch Toy": 520,
+
+      // 🌱 Eco-Friendly Pet Accessories
+      "Eco Pet Toy 1": 579,
+      "Organic Chew Toy 2": 399,
+      "Bamboo Fiber Ball Toy 3": 1000,
+      "Recycled Material Pet Rope Toy 4": 799,
+      "Natural Cotton Tug Toy 5": 699,
+      "Eco-Friendly Catnip Toy 6": 499,
+      "Sustainable Pet Treat Pouch 7": 599,
+      "Reusable Pet Travel Mat 8": 299,
+      "Biodegradable Pet Bed 9": 2999,
+      "Organic Cotton Pet Blanket 10": 399,
+      "Eco Pet Snack Dispenser 11": 599,
+      "Recycled Material Chew Bone 12": 199,
+      "Natural Fiber Pet Ball 13": 399,
+      "Eco-Friendly Pet Frisbee 14": 379,
+      "Organic Cotton Cat Pillow 15": 299,
+      "Sustainable Pet Hideout 16": 299
+    };
+
+    const itemList = document.getElementById("itemList");
+    const totalPriceEl = document.getElementById("totalPrice");
+
+    let total = 0;
+
+    // Render Items
+    for (let item in groceryItems) {
+      let row = `
+        <tr>
+          <td>${item}</td>
+          <td>₹${groceryItems[item]}</td>
+          <td><input type="number" id="${item}" value="0" min="0" onchange="updateTotal()"></td>
+          <td id="${item}-total">₹0</td>
+        </tr>
+      `;
+      itemList.innerHTML += row;
+    }
+
+    function updateTotal() {
+      total = 0;
+      for (let item in groceryItems) {
+        let quantity = document.getElementById(item).value;
+        let price = groceryItems[item];
+        let itemTotal = price * quantity;
+        document.getElementById(`${item}-total`).textContent = `₹${itemTotal}`;
+        total += itemTotal;
+      }
+      totalPriceEl.textContent = `₹${total}`;
+    }
+
+    // Payment selection
+    document.querySelectorAll('input[name="payment"]').forEach(el => {
+      el.addEventListener("change", function() {
+        document.getElementById("upiSection").style.display = this.value === "UPI" ? "block" : "none";
+      });
+    });
+
+    function submitOrder() {
+      let paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+      let confirmationText = "";
+
+      if (paymentMethod === "UPI") {
+        let upiId = document.getElementById("upiId").value;
+        if (!upiId) {
+          alert("Please enter your UPI ID.");
+          return;
+        }
+        confirmationText = `✅ Order placed! Please approve ₹${total} to UPI ID: ${upiId}`;
+      } else {
+        confirmationText = `✅ Order placed! Please pay ₹${total} on delivery.`;
+      }
+
+      document.getElementById("confirmation").textContent = confirmationText;
+    }
+  </script>
+<a href="index.html">Back to Home</a>
+</body>
+</html>

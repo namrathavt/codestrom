@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bcryptjs/2.4.3/bcrypt.min.js" crossorigin="anonymous"></script>
+  <style>
+  body {
+  
+    background: linear-gradient(135deg, #e2c7b3);
+    
+    color:#5C4033;
+  }
+
+
+</style>
+</head>
+<body>
+  <!-- Login Card -->
+  <div id="authCard" class="card">
+    <div class="brand">
+      <div class="logo">EF</div>
+      <div>
+        <h1>EcoFinds — Login</h1>
+        <p class="muted">Secure login </p>
+      </div>
+    </div>
+
+    <form id="loginForm" novalidate>
+      <div>
+        <label for="loginEmail">Email</label>
+        <input id="loginEmail" type="email" autocomplete="email" required placeholder="you@example.com" />
+        <div id="loginEmailErr" class="error"></div>
+      </div>
+      <div>
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••" />
+        <div id="loginPasswordErr" class="error"></div>
+      </div>
+      <button id="loginBtn" class="btn" type="submit">Login</button>
+      <div id="loginGlobalErr" class="error"></div>
+    </form>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="dashboard" class="dash">
+    <div class="topbar">
+      <div class="brand" style="margin:0">
+        <div class="logo">EcoFinds</div>
+        <div>
+          <h1 style="margin:0">EcoFinds — Dashboard</h1>
+          <p class="muted" style="margin:4px 0 0">You are signed in. (Prototype)</p>
+        </div>
+      </div>
+      <div>
+        <span id="whoami" class="pill"></span>
+        <button id="logoutBtn" class="tab">Logout</button>
+      </div>
+    </div>
+    <p>Welcome to your dashboard.</p>
+  </div>
+
+<script>
+  const STORAGE_KEYS = { USERS: 'ecofinds_users', CURRENT: 'ecofinds_current_user' };
+
+  function loadUsers() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.USERS)) || {}; }
+    catch { return {}; }
+  }
+  function setCurrentUser(email) {
+    if (email) localStorage.setItem(STORAGE_KEYS.CURRENT, JSON.stringify({ email }));
+    else localStorage.removeItem(STORAGE_KEYS.CURRENT);
+  }
+  function getCurrentUser() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.CURRENT)); }
+    catch { return null; }
+  }
+
+  const emailRegex = /^[\w.!#$%&'*+\/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$/i;
+  function validateEmail(v) { return emailRegex.test(String(v).trim()); }
+
+  const loginForm = document.getElementById('loginForm');
+  const loginEmail = document.getElementById('loginEmail');
+  const loginPassword = document.getElementById('loginPassword');
+
+  loginForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    document.getElementById('loginEmailErr').textContent = '';
+    document.getElementById('loginPasswordErr').textContent = '';
+    document.getElementById('loginGlobalErr').textContent = '';
+
+    const email = loginEmail.value.trim().toLowerCase();
+    const password = loginPassword.value;
+
+    if (!validateEmail(email)) {
+      document.getElementById('loginEmailErr').textContent = 'Enter a valid email.';
+      return;
+    }
+    if (!password) {
+      document.getElementById('loginPasswordErr').textContent = 'Password required.';
+      return;
+    }
+
+    const users = loadUsers();
+    const user = users[email];
+    if (!user) {
+      document.getElementById('loginGlobalErr').textContent = 'No account found. (Sign-up removed in this version)';
+      return;
+    }
+
+    if (!bcrypt.compareSync(password, user.passwordHash)) {
+      document.getElementById('loginGlobalErr').textContent = 'Incorrect password.';
+      return;
+    }
+
+    setCurrentUser(email);
+    goToDashboard(user);
+  });
+
+  const authCard = document.getElementById('authCard');
+  const dashboard = document.getElementById('dashboard');
+  const whoami = document.getElementById('whoami');
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  function goToDashboard(user) {
+    authCard.style.display = 'none';
+    dashboard.style.display = 'block';
+    whoami.textContent = user.email;
+  }
+
+  function showAuth() {
+    dashboard.style.display = 'none';
+    authCard.style.display = 'block';
+  }
+
+  logoutBtn.addEventListener('click', () => {
+    setCurrentUser(null);
+    showAuth();
+  });
+
+  (function init() {
+    const cur = getCurrentUser();
+    if (cur && cur.email) {
+      const user = loadUsers()[cur.email];
+      if (user) return goToDashboard(user);
+      setCurrentUser(null);
+    }
+    showAuth();
+  })();
+</script>
+<a href="index.html">Back to Home</a>
+</body>
+</html>
